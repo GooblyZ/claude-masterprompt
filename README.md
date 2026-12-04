@@ -63,6 +63,19 @@ I want you to inspect my site and find out what the problem is in section 5, the
 </tr>
 </table>
 
+<details>
+<summary><b>See it in Claude Code Desktop</b> (screenshots)</summary>
+
+Before:
+
+![Long dark-mode draft typed in the prompt box](docs/images/before-long.png)
+
+After:
+
+![The dark-mode draft rewritten into a structured request](docs/images/after-long.png)
+
+</details>
+
 Pressing it:
 1. Reads your unsent draft and keeps the original in session memory only.
 2. Makes **one** isolated, tool-less model call on your existing Claude Code sign-in. The call carries the draft plus a trimmed excerpt of the last messages of this chat (about 7k characters, newest first) as background. There are no files and no tools, and the rewrite never enters the conversation.
