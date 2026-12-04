@@ -2,6 +2,8 @@
 
 A native Claude Code mod that adds one compact row above the prompt box:
 
+![Claude Control Bar above the prompt box in Claude Code Desktop](docs/images/control-bar.png)
+
 ```
 ◔ Context 34% 68k/200k   ◑ 5-hour 52% 2h14m   ● 7-day 91% 3d4h   ● WARM 52:10      [ ✦ Master Prompt ]
 ```
@@ -33,6 +35,33 @@ Press **✦ Master Prompt**. From the keyboard in the terminal, press `ctrl+x ta
 - **Already clear, or too short to improve without guessing** (`.`, `ok`, `yes`, `continue`): left as it is. A draft with no letters at all (`.`, `?`, `1`) never reaches the model: the result is instant and free.
 - **Typos or vague wording:** it fixes the spelling, makes references like "the popup" concrete when the recent chat makes them unambiguous, states the goal and expectations, and for real implementation tasks adds short acceptance points.
 - **Never:** answering or questioning the draft, inventing facts, widening the scope, translating, or padding. Hebrew stays Hebrew.
+
+**Before and after** (real rewrites; results vary a little from run to run):
+
+<table>
+<tr><th width="40%">Your draft</th><th>After ✦ Master Prompt</th></tr>
+<tr>
+<td valign="top"><code>can u add a dark mode to the app, it should remember what the user picked and also the charts look bad in dark so fix those too, and theres a toggle somewhere in settings i think but it doesnt do anything rn</code></td>
+<td valign="top">
+
+Please add a dark mode to the app, with these requirements:
+- Remember the user's choice (persist it across sessions/reloads).
+- Fix the charts so they look good in dark mode (colors, contrast, backgrounds, labels).
+- There's a toggle somewhere in settings, I think, but it currently does nothing. Find it and wire it up to the dark mode, or tell me if it doesn't exist.
+
+Verify that the toggle switches the theme, that the choice persists after a reload, and that the charts are readable in both light and dark modes.
+
+</td>
+</tr>
+<tr>
+<td valign="top"><code>i want you to inspect my site and find out wht is the problem in section 5 and tell me how it should be done otherwise.</code></td>
+<td valign="top">
+
+I want you to inspect my site and find out what the problem is in section 5, then tell me how it should be done instead. Please explain the cause and suggest a better approach. Don't make any changes yet, since I only want your analysis.
+
+</td>
+</tr>
+</table>
 
 Pressing it:
 1. Reads your unsent draft and keeps the original in session memory only.
