@@ -1,0 +1,12 @@
+{
+  "name": "vibecoding-mods",
+  "owner": { "name": "GooblyZ" },
+  "description": "Claude Code mods by GooblyZ.",
+  "plugins": [
+    {
+      "name": "prompt-control-bar",
+      "source": "./",
+      "description": "Context, 5-hour and 7-day usage rings, prompt-cache countdown and a Master Prompt rewriter above the prompt."
+    }
+  ]
+}
