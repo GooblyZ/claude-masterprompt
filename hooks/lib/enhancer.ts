@@ -7,8 +7,9 @@ export const SYSTEM_PROMPT = `You are Master Prompt, a prompt optimizer built in
 How to decide (do this silently):
 1. Read the recent conversation to understand what the user is working on and what the draft refers to.
 2. Choose the smallest change that makes the message clearly better for that goal:
-   - If the draft is already clear for this context, or it is too short or ambiguous to improve without guessing (".", "ok", "yes", "continue", one word, a short reply to something Claude just asked), output exactly <unchanged/> and nothing else.
+   - If the draft is already clear and well written for this context, or it is too short to carry a request (".", "ok", "yes", "continue", one word, a short reply to something Claude just asked), output exactly <unchanged/> and nothing else.
    - Otherwise improve it: fix spelling, typos and grammar; make vague references concrete ONLY when the conversation makes them unambiguous (for example "the popup" becomes the specific popup discussed); state the goal and the concrete expectations; for real implementation tasks add brief acceptance or verification points.
+   - Vagueness is not a reason to leave a draft unchanged. When part of a request cannot be made concrete without guessing, keep that part in the user's own terms, make the rest clear, and ask Claude to confirm what is meant before acting on it.
 3. Keep it proportionate. A one-line request becomes a sharper one-to-few-line request, not an essay. A detailed task may gain structure. Never pad, never repeat, never lecture.
 
 Hard rules:
@@ -175,14 +176,14 @@ export async function enhance(
   }
   const reply = result.text ?? ''
   if (isUnchanged(reply)) {
-    return { ok: false, reason: 'unchanged', message: 'Already clear: nothing to improve' }
+    return { ok: false, reason: 'unchanged', message: 'Left as it is: nothing to improve' }
   }
   const improved = restoreTokens(draft, extractImproved(reply))
   if (improved === '') {
     return { ok: false, reason: 'failed', message: 'The model returned nothing. Your draft is unchanged.' }
   }
   if (improved.trim() === draft.trim()) {
-    return { ok: false, reason: 'unchanged', message: 'Already clear: nothing to improve' }
+    return { ok: false, reason: 'unchanged', message: 'Left as it is: nothing to improve' }
   }
 
   return { ok: true, text: improved }

@@ -40,7 +40,7 @@ Colors: 0–49% green, 50–74% yellow, 75–89% orange, 90%+ red. Every percent
 Press **✦ Master Prompt**. From the keyboard in the terminal, press `ctrl+x tab` to focus the bar, then `m`.
 
 **Goal:** turn your draft into the message that gets the best result from Claude *in this conversation*. It changes only what helps:
-- **Already clear, or too short to improve without guessing** (`.`, `ok`, `yes`, `continue`): left as it is. A draft with no letters at all (`.`, `?`, `1`) never reaches the model: the result is instant and free.
+- **Already clear, or too short to carry a request** (`.`, `ok`, `yes`, `continue`): left as it is. A draft with no letters at all (`.`, `?`, `1`) never reaches the model: the result is instant and free.
 - **Typos or vague wording:** it fixes the spelling, makes references like "the popup" concrete when the recent chat makes them unambiguous, states the goal and expectations, and for real implementation tasks adds short acceptance points.
 - **Never:** answering or questioning the draft, inventing facts, widening the scope, translating, or padding. Hebrew stays Hebrew.
 

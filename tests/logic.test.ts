@@ -10,6 +10,7 @@ import {
   extractImproved,
   protectedTokens,
   restoreTokens,
+  SYSTEM_PROMPT,
   type CompleteFn,
 } from '../hooks/lib/enhancer'
 import { formatClock, formatDuration, formatPercent, formatTokens, levelOf } from '../hooks/lib/levels'
@@ -228,6 +229,44 @@ describe('enhancer', () => {
     expect(empty.ok === false && empty.reason).toBe('failed')
     const same = await enhance('Same.', 'sonnet', answer('Same.'))
     expect(same.ok === false && same.reason).toBe('unchanged')
+  })
+  test('the instructions keep unchanged for clear or tiny drafts and rewrite vague ones', () => {
+    const unchangedRule = SYSTEM_PROMPT.split(/\r?\n/).find(l => l.includes('output exactly <unchanged/>')) ?? ''
+    // Tiny replies and clear drafts still stay as they are.
+    for (const word of ['"ok"', '"yes"', '"continue"', 'already clear']) expect(unchangedRule).toContain(word)
+    // Ambiguity alone is no longer a reason to skip a draft.
+    expect(unchangedRule).not.toMatch(/ambiguous/i)
+    expect(SYSTEM_PROMPT).toContain('Vagueness is not a reason to leave a draft unchanged')
+    // And the rewrite still may not guess.
+    expect(SYSTEM_PROMPT).toContain('Never invent facts')
+  })
+  test('a messy, vague draft that comes back rewritten is applied', async () => {
+    const draft = 'i want a big change i want this to bne a lot diferent in mayny ways also i want the black one thing the backgorund to be more thin'
+    const rewrite =
+      'I want a big change: make this a lot different in many ways. Also make the background of the black element thinner. Before changing anything, confirm which element "the black one" is.'
+    let sentDraft = ''
+    const r = await enhance(draft, 'sonnet', async req => {
+      sentDraft = req.prompt
+
+      return { isAnswered: true, text: `<improved_prompt>${rewrite}</improved_prompt>` }
+    })
+    expect(sentDraft).toContain(draft)
+    expect(r).toEqual({ ok: true, text: rewrite })
+  })
+  test('short or clear drafts the model leaves alone stay unchanged', async () => {
+    for (const draft of ['ok', 'continue', 'yes', 'Fix the typo in README.md line 3.']) {
+      const r = await enhance(draft, 'sonnet', answer('<unchanged/>'))
+      expect(r).toEqual({ ok: false, reason: 'unchanged', message: 'Left as it is: nothing to improve' })
+    }
+    // No letters at all never reaches the model.
+    let called = false
+    const dot = await enhance('.', 'sonnet', async () => {
+      called = true
+
+      return { isAnswered: true, text: 'x' }
+    })
+    expect(called).toBe(false)
+    expect(dot.ok === false && dot.reason).toBe('unchanged')
   })
   test('model option is validated', () => {
     expect(modelFrom({ model: 'haiku' })).toBe('haiku')

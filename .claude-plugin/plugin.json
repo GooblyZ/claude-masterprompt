@@ -1,6 +1,6 @@
 {
   "name": "prompt-control-bar",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "A compact control bar above the prompt: context window, 5-hour and 7-day usage rings, a live prompt-cache countdown, and a Master Prompt rewriter.",
   "author": { "name": "GooblyZ" },
   "license": "MIT",
