@@ -272,7 +272,12 @@ export function drawBar(T: Table, surface: string, model: BarModel, actions: Bar
         {indicators(model).map(ind => IndicatorView(T, svg, ind))}
         {CacheViewNode(T, svg, cacheText(model))}
       </Box>
-      {Controls(T, model, actions)}
+      {/* Grows to fill the rest of its line and right-aligns its content, so the
+          controls stay on the right even when a wide state (Rewritten + Undo/Keep)
+          wraps them onto a line of their own. */}
+      <Box key="ccb-controls" flexDirection="row" flexGrow={1} flexShrink={1} justifyContent="flex-end">
+        {Controls(T, model, actions)}
+      </Box>
     </Box>
   )
 }
