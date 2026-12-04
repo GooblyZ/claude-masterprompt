@@ -6,6 +6,8 @@ A native Claude Code mod that adds one compact row above the prompt box:
 
 **✦ Master Prompt in action:** a rough draft, one press, a clear request.
 
+![Master Prompt rewriting a rough draft in Claude Code Desktop](docs/images/master-prompt-demo.gif)
+
 Before:
 
 ![Long dark-mode draft typed in the prompt box](docs/images/before-long.png)
