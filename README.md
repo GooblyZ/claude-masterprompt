@@ -4,9 +4,15 @@ A native Claude Code mod that adds one compact row above the prompt box:
 
 ![Claude Control Bar above the prompt box in Claude Code Desktop](docs/images/control-bar.png)
 
-```
-◔ Context 34% 68k/200k   ◑ 5-hour 52% 2h14m   ● 7-day 91% 3d4h   ● WARM 52:10      [ ✦ Master Prompt ]
-```
+**✦ Master Prompt in action:** a rough draft, one press, a clear request.
+
+Before:
+
+![Long dark-mode draft typed in the prompt box](docs/images/before-long.png)
+
+After:
+
+![The dark-mode draft rewritten into a structured request](docs/images/after-long.png)
 
 Installed plugin name: **`prompt-control-bar`**. Claude Code reserves names that start with `claude-` for Anthropic, so the plugin can't use one. The folder name and display name stay "Claude Control Bar".
 
@@ -62,19 +68,6 @@ I want you to inspect my site and find out what the problem is in section 5, the
 </td>
 </tr>
 </table>
-
-<details>
-<summary><b>See it in Claude Code Desktop</b> (screenshots)</summary>
-
-Before:
-
-![Long dark-mode draft typed in the prompt box](docs/images/before-long.png)
-
-After:
-
-![The dark-mode draft rewritten into a structured request](docs/images/after-long.png)
-
-</details>
 
 Pressing it:
 1. Reads your unsent draft and keeps the original in session memory only.
