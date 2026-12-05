@@ -286,6 +286,21 @@ describe('enhancer', () => {
     expect(called).toBe(false)
     expect(dot.ok === false && dot.reason).toBe('unchanged')
   })
+  test('short follow-ups about what Claude said stay as written, with no added asks', async () => {
+    const unchangedRule = SYSTEM_PROMPT.split(/\r?\n/).find(l => l.includes('output exactly <unchanged/>')) ?? ''
+    // A short follow-up is a reason to leave the draft alone.
+    expect(unchangedRule).toContain('a short follow-up about what Claude just said')
+    // A reference to Claude's own last message is never doubted or guessed at.
+    expect(SYSTEM_PROMPT).toContain('A reference to what Claude just said or did')
+    expect(SYSTEM_PROMPT).toContain('never list guesses about it or ask Claude what it means')
+    // No length, tone or format demands the user did not make.
+    expect(SYSTEM_PROMPT).toContain('never add requirements about length, tone or format')
+    // The flow: such a follow-up the model leaves alone stays exactly as typed.
+    for (const draft of ['תסביר מה זה?', 'what is this?', 'why?']) {
+      const r = await enhance(draft, 'sonnet', answer('<unchanged/>'))
+      expect(r).toEqual({ ok: false, reason: 'unchanged', message: 'Left as it is: nothing to improve' })
+    }
+  })
   test('model option is validated', () => {
     expect(modelFrom({ model: 'haiku' })).toBe('haiku')
     expect(modelFrom({ model: 'gpt' })).toBe('sonnet')
