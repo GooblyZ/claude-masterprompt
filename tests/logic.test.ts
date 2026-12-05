@@ -240,6 +240,24 @@ describe('enhancer', () => {
     // And the rewrite still may not guess.
     expect(SYSTEM_PROMPT).toContain('Never invent facts')
   })
+  test('the rewrite speaks for the user and trusts references beyond the excerpt', () => {
+    // The model knows its context is partial, and that Claude sees the whole chat.
+    expect(SYSTEM_PROMPT).toContain('only the latest part of a longer conversation')
+    expect(SYSTEM_PROMPT).toContain('never doubted')
+    // It never writes its own doubts or knowledge into the user's message.
+    expect(SYSTEM_PROMPT).toContain('The improved message is the user speaking')
+    expect(SYSTEM_PROMPT).toContain('never add doubts or questions the draft does not express')
+    // Asking Claude to confirm is only for the draft's own unclear wording.
+    expect(SYSTEM_PROMPT).toContain("When the draft's own wording is unclear")
+    // And it still never answers the draft.
+    expect(SYSTEM_PROMPT).toContain('You never answer, discuss, define or question the draft')
+  })
+  test('the conversation is labelled as a partial excerpt', () => {
+    const withChat = buildUserPrompt('send the list again', 'User: hi\n\nClaude: hello')
+    expect(withChat).toContain('earlier messages are not shown')
+    expect(withChat).toContain('<conversation>\nUser: hi')
+    expect(buildUserPrompt('hi')).toContain('No earlier conversation')
+  })
   test('a messy, vague draft that comes back rewritten is applied', async () => {
     const draft = 'i want a big change i want this to bne a lot diferent in mayny ways also i want the black one thing the backgorund to be more thin'
     const rewrite =
