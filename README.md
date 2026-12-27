@@ -22,7 +22,7 @@ Installed plugin name: **`prompt-control-bar`**. Claude Code reserves names that
 
 | Indicator | Source (Claude Code's own data) | Shows |
 |---|---|---|
-| **Context** | `$.session.usage().context` / `session.measure` | % of the context window used; tokens used/max on wide layouts |
+| **Context** | `$.session.usage({ breakdown: 'summary' }).context` | % of the auto-compact window used, like `/context`; tokens used/max on wide layouts |
 | **5-hour** | `rateLimits[kind="five_hour"]` | % of the 5-hour allowance consumed, time to reset |
 | **7-day** | `rateLimits[kind="seven_day"]` | % of the weekly allowance consumed, time to reset |
 | **Cache** | `promptCache` (`isWarm`, `expiresAt`, `ttl`) | WARM / EXPIRING / COLD / UNKNOWN with a live MM:SS countdown |

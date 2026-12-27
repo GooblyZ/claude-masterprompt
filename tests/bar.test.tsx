@@ -326,6 +326,19 @@ test('measure updates figures; /clear resets them and the draft memory', async (
   await ui.unmount()
 })
 
+test('measure shows the auto-compact window, not the larger model window', async ($, on) => {
+  const context = { tokens: 100_000, window: 1_000_000, percent: 10 }
+  const breakdown = { totalTokens: 105_000, rawMaxTokens: 500_000, percentage: 21 }
+  engine(on, { usage: { ...USAGE, context: { ...context, breakdown } } })
+  await start($)
+  await $.session.measure({ context, rateLimits: USAGE.rateLimits, changed: ['context'] } as never)
+  const ui = await $.ui.mount({ ...BAND, surface: 'desktop' } as never)
+  const all = await textOf(ui as never)
+  expect(all).toContain('21%')
+  expect(all).toContain('105k/500k')
+  await ui.unmount()
+})
+
 test('a survey keeps the band', async ($, on) => {
   engine(on)
   on('ui.render', ($, e) => {
