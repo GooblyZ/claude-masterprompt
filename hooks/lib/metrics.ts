@@ -8,7 +8,13 @@
  * then shows the cache as UNKNOWN instead of failing.
  */
 export type UsageLike = {
-  context?: { tokens?: number; window?: number; percent?: number }
+  context?: {
+    tokens?: number
+    window?: number
+    percent?: number
+    /** Measured against the auto-compact window, as /context shows it. */
+    breakdown?: { totalTokens?: number; rawMaxTokens?: number; percentage?: number }
+  }
   rateLimits?: readonly SessionRateLimit[]
   promptCache?: {
     isWarm?: boolean
@@ -45,12 +51,27 @@ function readLimit(
   return resetsAt === undefined ? { percentUsed } : { percentUsed, resetsAt }
 }
 
+/**
+ * The context figures against the auto-compact window, which can be smaller
+ * than the model's. Before the first response they stay absent, and without a
+ * complete breakdown the model-window figures are used unmixed.
+ */
+function contextFrom(usage: UsageLike | null | undefined): UsageLike['context'] {
+  const ctx = usage?.context
+  const tokens = finite(ctx?.breakdown?.totalTokens)
+  const window = finite(ctx?.breakdown?.rawMaxTokens)
+  const percent = finite(ctx?.breakdown?.percentage)
+  if (!ctx || tokens === undefined || percent === undefined || window === undefined || window <= 0) return ctx
+
+  return finite(ctx.percent) === undefined ? { window } : { tokens, window, percent }
+}
+
 /** Copies what the engine reported; a figure it does not have stays absent. */
 export function snapshotFrom(
   usage: UsageLike | null | undefined,
   readAt: number,
 ): UsageSnapshot {
-  const ctx = usage?.context
+  const ctx = contextFrom(usage)
   const window = finite(ctx?.window)
   const context =
     ctx && window !== undefined && window > 0

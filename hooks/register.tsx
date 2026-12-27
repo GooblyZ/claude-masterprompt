@@ -38,8 +38,14 @@ let mirror: EnhanceState = IDLE
 
 // ------------------------------------------------------------------ metrics
 
-async function refreshUsage($: Engine) {
-  const usage: UsageLike = await $.session.usage()
+/**
+ * Only a breakdown carries the auto-compact window; `summary` is counted
+ * locally and sends no request. `session.measure` never includes one.
+ */
+async function refreshUsage($: Engine, measured?: UsageLike) {
+  const full = await $.session.usage({ breakdown: 'summary' }).catch(() => undefined)
+  const base: UsageLike = measured ?? full ?? (await $.session.usage())
+  const usage = full?.context.breakdown ? { ...base, context: full.context } : base
   const now = await $.clock.now()
   await update($, usageAtom, () => snapshotFrom(usage, now))
 }
@@ -299,8 +305,7 @@ export const register: Register = (on, options) => {
   })
 
   on('session.measure', async ($, e, next) => {
-    const now = await $.clock.now()
-    await update($, usageAtom, () => snapshotFrom(e, now))
+    await refreshUsage($, e)
     await arm($).catch(() => undefined)
 
     return next(e)

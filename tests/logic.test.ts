@@ -78,6 +78,22 @@ describe('native metrics', () => {
     expect(s.sevenDay?.percentUsed).toBe(81)
     expect(s.cache?.ttl).toBe('1h')
   })
+  test('context counts against the auto-compact window when a breakdown has it', () => {
+    const context = { tokens: 100_000, window: 1_000_000, percent: 10 }
+    const breakdown = { totalTokens: 105_000, rawMaxTokens: 500_000, percentage: 21 }
+    expect(snapshotFrom({ context: { ...context, breakdown } }, T0).context).toEqual({
+      tokens: 105_000,
+      window: 500_000,
+      percent: 21,
+    })
+    // Before the first response: still waiting, but with the right window.
+    expect(contextView(snapshotFrom({ context: { window: 1_000_000, breakdown } }, T0))).toEqual({
+      kind: 'waiting',
+      window: 500_000,
+    })
+    // An incomplete breakdown never mixes the two windows.
+    expect(snapshotFrom({ context: { ...context, breakdown: { rawMaxTokens: 500_000 } } }, T0).context).toEqual(context)
+  })
   test('empty, missing and invalid figures stay absent', () => {
     const s = snapshotFrom({ context: { window: 0 }, rateLimits: [{ kind: 'five_hour', percentUsed: NaN }] }, T0)
     expect(s.context).toBeNull()
